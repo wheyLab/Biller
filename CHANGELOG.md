@@ -9,10 +9,21 @@ shows up in code. Updated day to day with the `changelog` skill
 
 | PR | Title | Branch | Status | Opened | Merged | Live |
 |----|-------|--------|--------|--------|--------|------|
+| [#5](https://github.com/wheyLab/Biller/pull/5) | UPI: collect to Paytm merchant ID | `feature/upi-paytm` | ✅ Merged · 🚀 Live | 2026-10-24 | 2026-10-24 | 2026-10-24 |
 | [#4](https://github.com/wheyLab/Biller/pull/4) | Changelog: per-PR changes, daily kiosk log and changelog skill | `docs/changelog-2026-10-21` | ✅ Merged (docs only) | 2026-10-21 | 2026-10-21 | — |
 | [#3](https://github.com/wheyLab/Biller/pull/3) | Influencer coupon, Caffenizer protein brands, wheel combo range, fixed ports | `feature/influencer-coupon-fixed-ports` | ✅ Merged · 🚀 Live | 2026-10-21 | 2026-10-21 | 2026-10-21 |
 | [#2](https://github.com/wheyLab/Biller/pull/2) | Loyalty cap, customer search, test instance | `feature/spin-wheel-game` | ✅ Merged · 🚀 Live | 2026-10-17 | 2026-10-17 | 2026-10-17 |
 | [#1](https://github.com/wheyLab/Biller/pull/1) | Counter offers: spin the wheel, pushup and story challenges | `feature/spin-wheel-game` | ✅ Merged · 🚀 Live | 2026-10-17 | 2026-10-17 | 2026-10-17 |
+
+---
+
+## PR #5 — UPI: collect to Paytm merchant ID
+
+Merged and live 2026-10-24.
+
+- UPI QR codes on the pay screen now pay the shop's **Paytm** merchant ID `paytm.s2wyeti@pty` instead of the AU Bank ID `wheylab041026@aubiz`.
+- Nothing else changes: payee name "Whey Lab", the exact order amount is still pre-filled, a new QR per order.
+- **Tests:** the app type-checks and builds; a ₹1.00 test QR was shown from the test instance before going live.
 
 ---
 
@@ -98,6 +109,12 @@ Merged 2026-10-17.
 ## Daily log
 
 Newest first. Live-kiosk work (deploys, data fixes, restarts) and anything else that isn't a code change. No customer phone numbers here.
+
+### 2026-10-24
+- PR #5 (UPI to Paytm `paytm.s2wyeti@pty`) opened, tested with a ₹1.00 test QR on the test instance, merged.
+- Kiosk started on the PR #5 code. The live server and kiosk window were already **not running** when checked, so nothing was stopped first. The pushup board (4180) was started with it. Checked afterwards: the live app contains only the Paytm ID.
+- Old test-instance processes (4174/5174) left running from earlier were shut down. They used the test database only.
+- *Pending:* old reports folder on the Desktop (`Desktop\whey lab\reports`) still to delete once Excel is closed (carried over from 2026-10-21).
 
 ### 2026-10-21
 - PR #3 merged on GitHub.
