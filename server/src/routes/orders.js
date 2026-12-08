@@ -424,6 +424,11 @@ router.get('/:id/bill', (req, res) => {
   const cfg = allConfig(db);
   const spin = db.prepare('SELECT reward_note, discount_paise FROM game_spins WHERE order_id = ?').get(order.id);
   const offerNotes = db.prepare('SELECT note, discount_paise FROM order_offers WHERE order_id = ? ORDER BY id').all(order.id);
+  // Loyalty scoreboard for the receipt: the customer's balance now, out of the
+  // redeem threshold. Walk-ins (no customer) get none.
+  const balance = order.customer_id
+    ? db.prepare('SELECT points_balance FROM customers WHERE id = ?').get(order.customer_id)?.points_balance
+    : null;
   const rewardLines = [
     ...(spin ? [{ note: spin.reward_note, discount_paise: spin.discount_paise }] : []),
     ...offerNotes.map((o) => ({ note: o.note, discount_paise: o.discount_paise })),
@@ -453,6 +458,7 @@ router.get('/:id/bill', (req, res) => {
     points_redeemed: order.points_redeemed,
     reward_notes: rewardLines.map((r) => r.note),
     reward_lines: rewardLines,
+    loyalty: balance == null ? null : { points_balance: balance, redeem_threshold: loyaltySettings(db).redeemThreshold },
   });
 });
 

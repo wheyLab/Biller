@@ -410,6 +410,20 @@ test('migration: an orders table with the old cash/upi/card rule upgrades to all
   db.close();
 });
 
+test('loyalty scoreboard: lookups send the earning rule; the bill shows points out of the threshold', async () => {
+  const fresh = (await get('/api/customers/9800000001')).body;
+  assert.equal(fresh.earn_paise_per_point, 1000);
+  assert.equal(fresh.max_points_per_order, 20);
+  assert.equal(fresh.redeem_threshold, 100);
+  const r = await order([{ menu_item_id: 'WL-17', quantity: 1 }], { phone: '9800000001' });
+  const known = (await get('/api/customers/9800000001')).body;
+  assert.equal(known.earn_paise_per_point, 1000);
+  const bill = (await get(`/api/orders/${r.body.id}/bill`)).body;
+  assert.deepEqual(bill.loyalty, { points_balance: r.body.points_earned, redeem_threshold: 100 });
+  const walkIn = await order([{ menu_item_id: 'WL-17', quantity: 1 }]);
+  assert.equal((await get(`/api/orders/${walkIn.body.id}/bill`)).body.loyalty, null);
+});
+
 test('bill: reconciles GST and 404s for unknown orders', async () => {
   const r = await order([{ menu_item_id: 'WL-22', quantity: 3 }, { menu_item_id: 'WL-26', quantity: 1 }]);
   const b = (await get(`/api/orders/${r.body.id}/bill`)).body;

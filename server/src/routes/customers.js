@@ -24,6 +24,8 @@ function shapeCustomer(row, db) {
       can_redeem: false,
       redeem_threshold: s.redeemThreshold,
       redeem_value_paise: s.redeemValuePaise,
+      earn_paise_per_point: s.earnPaisePerPoint,
+      max_points_per_order: s.maxPointsPerOrder,
     };
   }
   return {
@@ -35,6 +37,9 @@ function shapeCustomer(row, db) {
     redeem_threshold: s.redeemThreshold,
     redeem_value_paise: s.redeemValuePaise,
     eligible_tiers: s.eligibleTiers,
+    // So the pay screen can show "+N this order" before it's saved.
+    earn_paise_per_point: s.earnPaisePerPoint,
+    max_points_per_order: s.maxPointsPerOrder,
   };
 }
 

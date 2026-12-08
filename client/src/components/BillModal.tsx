@@ -176,6 +176,14 @@ export function BillModal({ orderId, onClose }: { orderId: number; onClose: () =
                   <span className="font-bold text-base">{rupees(bill.total_paise)}</span>
                 </div>
                 {bill.points_earned > 0 && <Row l="Points earned" v={`+${bill.points_earned}`} />}
+                {bill.loyalty && (
+                  <div className="mt-1 flex justify-between items-baseline font-bold text-red">
+                    <span>Your loyalty points</span>
+                    <span className="text-xl">
+                      {bill.loyalty.points_balance}/{bill.loyalty.redeem_threshold}
+                    </span>
+                  </div>
+                )}
 
                 <Dashes />
                 <div className="text-center">
