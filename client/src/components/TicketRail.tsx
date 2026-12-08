@@ -208,6 +208,12 @@ export function TicketRail({
     };
   }, [stage, identified, identity.phone, identity.username]);
   const totals = orderTotals(subtotal, discount);
+  // Points this order will earn, mirroring the server's pointsEarned(): 1 per
+  // ₹10 paid (after discounts), capped per order.
+  const earnPer = customer?.earn_paise_per_point ?? 1000;
+  const earnCap = customer?.max_points_per_order ?? 20;
+  const earnedRaw = earnPer > 0 ? Math.floor(totals.total_paise / earnPer) : 0;
+  const earnedNow = earnCap > 0 ? Math.min(earnedRaw, earnCap) : earnedRaw;
   // Everything on the house: nothing to collect, recorded as complimentary.
   const complimentary = influencerOn && freeDrinks > 0 && totals.total_paise === 0;
   // Stable while the total doesn't change (so the QR doesn't visibly
@@ -280,10 +286,20 @@ export function TicketRail({
                 <span className="font-mono text-sm text-cream/50 ml-2">@{customer.username}</span>
               )}
             </span>
-            {customer && <span className="font-mono text-sm text-cream/60">{customer.points_balance} pts</span>}
           </>
         )}
       </div>
+
+      {stage === 'pay' && lineList.length > 0 && (
+        <LoyaltyScore
+          identified={identified}
+          balance={customer?.points_balance ?? 0}
+          earned={earnedNow}
+          redeemed={redemptionDiscount > 0 ? customer?.redeem_threshold ?? 100 : 0}
+          threshold={customer?.redeem_threshold ?? 100}
+          rewardPaise={redeemValue}
+        />
+      )}
 
       <div className="no-scrollbar flex-1 overflow-y-auto p-4">
         <h2 className="font-body uppercase tracking-widest text-xs text-cream/50 mb-3">Ticket</h2>
@@ -784,6 +800,58 @@ function QuickAdd({ items, tier, onAdd }: { items: MenuItem[]; tier: string; onA
           + {i.name} {rupees(i.price_paise!)}
         </button>
       ))}
+    </div>
+  );
+}
+
+// The customer-facing loyalty "mark sheet": where their points will stand
+// after this order, out of the reward threshold, in big red so they notice it
+// on the mirrored screen and ask about it.
+function LoyaltyScore({
+  identified,
+  balance,
+  earned,
+  redeemed,
+  threshold,
+  rewardPaise,
+}: {
+  identified: boolean;
+  balance: number;
+  earned: number;
+  redeemed: number;
+  threshold: number;
+  rewardPaise: number;
+}) {
+  if (!identified) {
+    return (
+      <div className="px-4 py-2 border-b border-cream/10 font-display text-lg tracking-wide text-red">
+        {earned > 0 ? `Add your number to collect +${earned} loyalty points` : 'Add your number to collect loyalty points'}
+      </div>
+    );
+  }
+  const after = Math.max(0, balance - redeemed + earned);
+  const unlocked = after >= threshold;
+  return (
+    <div className="px-4 py-3 border-b border-cream/10">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <div className="font-body text-[10px] uppercase tracking-widest text-cream/60">Loyalty points</div>
+          <div className="font-display leading-none text-red">
+            <span className="text-6xl">{after}</span>
+            <span className="text-3xl">/{threshold}</span>
+          </div>
+        </div>
+        <div className="text-right">
+          {earned > 0 && <div className="font-display text-2xl leading-none text-red">+{earned} this order</div>}
+          <div className="mt-1 font-body text-xs text-cream/70">
+            {unlocked ? 'Reward unlocked! ' : ''}
+            {threshold} pts = {rupees(rewardPaise)} off any shake
+          </div>
+        </div>
+      </div>
+      <div className="mt-2 h-2 bg-cream/10">
+        <div className="h-full bg-red" style={{ width: `${Math.min(100, (after / threshold) * 100)}%` }} />
+      </div>
     </div>
   );
 }

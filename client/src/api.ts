@@ -22,6 +22,8 @@ export interface CustomerLookup {
   redeem_threshold: number;
   redeem_value_paise?: number;
   eligible_tiers?: string[];
+  earn_paise_per_point?: number;
+  max_points_per_order?: number;
 }
 
 // Whichever identity the customer chose — at most one of these is set.
